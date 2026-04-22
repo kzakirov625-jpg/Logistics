@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Управление заказами</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        .tab-content { display: none; }
+        .active { display: block; }
+    </style>
+</head>
+<body class="bg-gray-100 pb-20">
+
+    <header class="bg-blue-600 text-white p-4 shadow-md text-center">
+        <h1 class="text-xl font-bold" id="page-title">Новый заказ</h1>
+    </header>
+
+    <main class="p-4">
+        
+        <section id="add" class="tab-content active">
+            <div class="bg-white p-6 rounded-lg shadow-md">
+                <label class="block mb-2 font-semibold">Номер заказа</label>
+                <input type="text" id="order-id" class="w-full border p-2 rounded mb-4" placeholder="Например, 12345">
+                
+                <label class="block mb-2 font-semibold">Фото товара</label>
+                <input type="file" id="order-photo" accept="image/*" capture="environment" class="w-full mb-4">
+                
+                <button onclick="saveOrder()" class="w-full bg-green-500 text-white py-3 rounded-lg font-bold">Сохранить заказ</button>
+            </div>
+        </section>
+
+        <section id="list" class="tab-content">
+            <div id="orders-container" class="space-y-4">
+                </div>
+        </section>
+
+        <section id="returns" class="tab-content">
+            <p class="text-center text-gray-500 mt-10">Список возвратов пуст</p>
+        </section>
+
+        <section id="pickup" class="tab-content">
+            <p class="text-center text-gray-500 mt-10">Задач на получение нет</p>
+        </section>
+
+    </main>
+
+    <nav class="fixed bottom-0 w-full bg-white border-t flex justify-around p-2 text-xs">
+        <button onclick="showTab('add', 'Новый заказ')" class="flex flex-col items-center text-blue-600">
+            <span class="text-xl">➕</span><span>Добавить</span>
+        </button>
+        <button onclick="showTab('list', 'Отправления')" class="flex flex-col items-center">
+            <span class="text-xl">📦</span><span>Отправления</span>
+        </button>
+        <button onclick="showTab('returns', 'Возвраты')" class="flex flex-col items-center">
+            <span class="text-xl">🔄</span><span>Возвраты</span>
+        </button>
+        <button onclick="showTab('pickup', 'Забрать')" class="flex flex-col items-center">
+            <span class="text-xl">🚚</span><span>Забрать</span>
+        </button>
+    </nav>
+
+    <script>
+        let orders = [];
+
+        // Переключение вкладок
+        function showTab(tabId, title) {
+            document.querySelectorAll('.tab-content').forEach(tab => tab.classList.remove('active'));
+            document.getElementById(tabId).classList.add('active');
+            document.getElementById('page-title').innerText = title;
+            if(tabId === 'list') renderOrders();
+        }
+
+        // Сохранение данных
+        function saveOrder() {
+            const id = document.getElementById('order-id').value;
+            const photoInput = document.getElementById('order-photo');
+            
+            if (!id) return alert("Введите номер заказа!");
+
+            const newOrder = {
+                id: id,
+                status: 'В обработке',
+                photo: photoInput.files[0] ? URL.createObjectURL(photoInput.files[0]) : null
+            };
+
+            orders.push(newOrder);
+            alert("Заказ " + id + " сохранен!");
+            
+            // Сброс формы
+            document.getElementById('order-id').value = '';
+            document.getElementById('order-photo').value = '';
+        }
+
+        // Вывод списка заказов
+        function renderOrders() {
+            const container = document.getElementById('orders-container');
+            container.innerHTML = '';
+            
+            orders.forEach((order, index) => {
+                container.innerHTML += `
+                    <div class="bg-white p-4 rounded-lg shadow flex items-center justify-between">
+                        <div class="flex items-center">
+                            ${order.photo ? `<img src="${order.photo}" class="w-12 h-12 rounded mr-3 object-cover">` : '<div class="w-12 h-12 bg-gray-200 mr-3"></div>'}
+                            <div>
+                                <p class="font-bold">№ ${order.id}</p>
+                                <p class="text-sm text-gray-500">${order.status}</p>
+                            </div>
+                        </div>
+                        <button onclick="markSent(${index})" class="bg-blue-100 text-blue-600 px-3 py-1 rounded text-sm">
+                            ${order.status === 'Отправлено' ? '✓' : 'Отправить'}
+                        </button>
+                    </div>
+                `;
+            });
+        }
+
+        function markSent(index) {
+            orders[index].status = 'Отправлено';
+            renderOrders();
+        }
+    </script>
+</body>
+</html>
